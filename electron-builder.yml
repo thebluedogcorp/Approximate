@@ -1,0 +1,53 @@
+appId: app.approximate.editor
+productName: Approximate
+copyright: Copyright © 2025 Approximate Contributors
+
+directories:
+  output: release
+  buildResources: electron-build
+
+# Only the Electron shell lives inside the app bundle.
+# The Next.js standalone server is shipped via extraResources.
+files:
+  - electron/**/*
+
+extraResources:
+  - from: .next/standalone
+    to: app
+    filter:
+      - "**/*"
+  - from: .next/static
+    to: app/.next/static
+  - from: public
+    to: app/public
+
+asar: true
+
+win:
+  icon: electron-build/icon.png
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  shortcutName: Approximate
+  artifactName: Approximate-Setup-${version}-${arch}.${ext}
+
+portable:
+  artifactName: Approximate-Portable-${version}.${ext}
+
+linux:
+  icon: electron-build/icon.png
+  category: Graphics
+  target:
+    - target: AppImage
+      arch:
+        - x64
