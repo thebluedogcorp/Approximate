@@ -6,20 +6,26 @@ directories:
   output: release
   buildResources: electron-build
 
-# Only the Electron shell lives inside the app bundle.
-# The Next.js standalone server is shipped via extraResources.
+# Only the Electron shell lives inside the app bundle (asar).
+# The Next.js standalone server is shipped as a plain folder via extraResources.
+#
+# IMPORTANT: the server bundle is staged one level deep (server/) by
+# scripts/standalone-postbuild.mjs on purpose - electron-builder silently
+# drops a TOP-LEVEL node_modules directory from every copy (hardcoded in
+# app-builder-lib filter.ts), which used to break the embedded Next.js
+# server. Nesting it under server/ keeps server/node_modules intact.
 files:
   - electron/**/*
+  # The shell only requires Electron builtins; the full runtime (next,
+  # react, konva, ...) ships inside the standalone server bundle below.
+  # Excluding prod deps here shrinks the installer substantially.
+  - "!**/node_modules/**"
 
 extraResources:
-  - from: .next/standalone
+  - from: build/app-bundle
     to: app
     filter:
       - "**/*"
-  - from: .next/static
-    to: app/.next/static
-  - from: public
-    to: app/public
 
 asar: true
 

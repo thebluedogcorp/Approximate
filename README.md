@@ -168,6 +168,32 @@ electron/                # Electron main + preload (boots standalone server)
 
 Issues and pull requests are welcome. Keep the UI clean - that is the product.
 
+## Troubleshooting (desktop app)
+
+**"Approximate failed to start - The embedded Next.js server did not start in time"**
+
+The desktop app boots an embedded Next.js server on `127.0.0.1`. If it cannot come up,
+the error dialog now shows the *actual* server output instead of a bare timeout. Fixed
+in v1.0.1: earlier installers (v1.0.0) shipped the server bundle without its
+`node_modules` runtime - electron-builder silently drops a top-level `node_modules`
+folder from bundled resources, so the embedded server crashed instantly. Please
+upgrade to the latest release.
+
+If it still happens on a fresh version:
+
+1. **First launch is slow on some machines.** Antivirus (Defender, Kaspersky, ...)
+   scans the ~10k files shipped with the app on first run. The startup window is
+   90 seconds - wait it out once, subsequent launches are fast.
+2. **Check the log.** The embedded server writes everything to
+   `%APPDATA%\Approximate\server.log` (Windows) or
+   `~/.config/Approximate/server.log` (Linux).
+3. **Corporate firewalls** that block loopback HTTP can prevent the editor window
+   from connecting to the embedded server. Ask IT to allow `Approximate.exe` on
+   `127.0.0.1`.
+
+**Windows SmartScreen** - the installers are unsigned (no code-signing certificate
+budget for a free project). Click "More info" > "Run anyway" to install.
+
 ## License
 
 [MIT](LICENSE) - Approximate Contributors
